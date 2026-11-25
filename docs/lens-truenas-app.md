@@ -115,6 +115,18 @@ environment:
   - VITE_APP_API_URL=http://192.168.1.100:30305/  # Backend API URL (used by both frontend and backend)
 ```
 
+#### Login Token Secret
+
+**⚠️ REQUIRED**: Set `FEATHERS_SECRET` to a random value, for example the output of `openssl rand -base64 48`.
+It signs every login token, so anyone who knows it can sign in as any user. The backend refuses to start
+without it. Set `CLIENT_URL` to the same value as `FRONTEND_URL`.
+
+```yaml
+environment:
+  - FEATHERS_SECRET=<output of openssl rand -base64 48>
+  - CLIENT_URL=http://192.168.1.100:30306  # Same as FRONTEND_URL
+```
+
 #### Admin Credentials
 
 **⚠️ SECURITY WARNING**: Change the default admin credentials before deploying:
@@ -175,6 +187,8 @@ Adjust ports if they conflict with other services:
 | `PORT` | Backend API port | No | 30305 |
 | `FRONTEND_URL` | Frontend application URL | Yes | - |
 | `VITE_APP_API_URL` | Backend API URL (used by both frontend and backend) | Yes | - |
+| `FEATHERS_SECRET` | Secret that signs login tokens, at least 32 characters | Yes | - |
+| `CLIENT_URL` | Audience of login tokens; same as `FRONTEND_URL` | No | `https://yourdomain.com` |
 | `SMTP_HOST` | SMTP server hostname | No | - |
 | `SMTP_PORT` | SMTP server port | No | 465 |
 | `SMTP_USER` | SMTP username | No | - |

@@ -25,6 +25,7 @@ import { logError } from './hooks/log-error.js'
 import { mongodb } from './mongodb.js'
 
 import { authentication } from './authentication.js'
+import { assertAuthenticationSecret } from './authentication-secret.js'
 
 import { services } from './services/index.js'
 import { channels } from './channels.js'
@@ -34,6 +35,8 @@ const app = express(feathers())
 
 // Load app configuration
 app.configure(configuration(configurationValidator))
+// Checked here, not in authentication.js: that function is async, and app.configure() does not await it.
+assertAuthenticationSecret(app.get('authentication'))
 app.use(cors())
 app.use(json())
 app.use(urlencoded({ extended: true }))

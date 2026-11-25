@@ -1,5 +1,8 @@
 {
   "port": 8998,
   "backendUrl": "http://localhost:8998/",
-  "smtpFrom": "no-reply@test.invalid"
+  "smtpFrom": "no-reply@test.invalid",
+  "authentication": {
+    "secret": "test-only-jwt-secret-not-for-any-real-deployment"
+  }
 }
