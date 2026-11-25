@@ -14,6 +14,10 @@ import { BadRequest } from '@feathersjs/errors'
 import dauria from 'dauria'
 import crypto from 'crypto'
 import { isSiteAdministrator } from '../hooks/administration.js'
+import { logger } from '../../logger.js'
+
+// Formerly shipped in env.example; it is public, so it must never be used as a signing key.
+const publishedLocalSignedUrlSecret = 'd4f5g6h7i8j9k0l1m2n3o4p5q6r7s8t9u0v1w2x3y4z5a6b7c8d9e0f1';
 
 const customerFileNameRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.([0-9a-z_]+)$/i;
 const generatedObjRegex = /^[0-9a-fA-F]{24}_generated\.(:?OBJ|BREP|FCSTD)$/;
@@ -66,7 +70,12 @@ class UploadService {
     this.s3Client = s3Client;
     this.useS3 = options.app.get('useS3'); // Flag to toggle S3 usage
     this.appUrl = options.app.get('backendUrl').replace(/\/$/, '');
-    this.localSignedUrlSecret = options.app.get('localSignedUrlSecret') || crypto.randomBytes(32).toString('hex');
+    let localSignedUrlSecret = options.app.get('localSignedUrlSecret');
+    if (localSignedUrlSecret === publishedLocalSignedUrlSecret) {
+      logger.warn('LOCAL_SIGNED_URL_SECRET is the published example value; ignoring it and using a random secret. Set a unique value.');
+      localSignedUrlSecret = undefined;
+    }
+    this.localSignedUrlSecret = localSignedUrlSecret || crypto.randomBytes(32).toString('hex');
   }
 
   getLocalFilePath(fileName) {
