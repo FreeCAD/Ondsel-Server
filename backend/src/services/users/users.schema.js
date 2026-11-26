@@ -104,6 +104,14 @@ export const userResolver = resolve({
 export const userExternalResolver = resolve({
   // The password should never be visible externally
   password: async () => undefined,
+  // Verification and reset tokens must only reach the user by email
+  verifyToken: async () => undefined,
+  verifyShortToken: async () => undefined,
+  verifyExpires: async () => undefined,
+  verifyChanges: async () => undefined,
+  resetToken: async () => undefined,
+  resetShortToken: async () => undefined,
+  resetExpires: async () => undefined,
 })
 
 // Schema for creating new entries
