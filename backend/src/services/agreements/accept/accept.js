@@ -22,6 +22,7 @@ import swagger from "feathers-swagger";
 import {agreementsQuerySchema, agreementsSchema} from "../agreements.schema.js";
 import {doAcceptOneAgreement} from "./hooks/DoAcceptOneAgreement.js";
 import {BadRequest} from "@feathersjs/errors";
+import {setField} from "feathers-hooks-common";
 
 export * from './accept.class.js'
 export * from './accept.schema.js'
@@ -63,6 +64,9 @@ export const acceptAgreement = (app) => {
         schemaHooks.resolveQuery(acceptAgreementQueryResolver)
       ],
       create: [
+        // Users can only accept agreements for themselves. See GHSA-5j2v-cfpc-rgcp for details.
+        authenticate('jwt'),
+        setField({ from: 'params.user._id', as: 'data.userId' }),
         schemaHooks.validateData(acceptAgreementDataValidator),
         schemaHooks.resolveData(acceptAgreementDataResolver),
         doAcceptOneAgreement
