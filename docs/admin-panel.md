@@ -14,7 +14,7 @@ The Xavier admin panel is a hidden administrative interface for site administrat
 >
 > **Default Credentials:**
 > - Email: `admin@local.test`
-> - Password: `admin@local.test`
+> - Password: `DEFAULT_ADMIN_PASSWORD`, or if unset, a random password printed once in the backend log when the admin user is created
 >
 > Created automatically by `entry.sh` when backend docker starts. Customizable via environment variables (`DEFAULT_ADMIN_EMAIL`, `DEFAULT_ADMIN_PASSWORD`, `DEFAULT_ADMIN_USERNAME`, `DEFAULT_ADMIN_NAME`)
 

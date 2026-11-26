@@ -123,7 +123,7 @@ environment:
 environment:
   - DEFAULT_ADMIN_EMAIL=admin@local.test  # Change this
   - DEFAULT_ADMIN_USERNAME=admin  # Change this
-  - DEFAULT_ADMIN_PASSWORD=admin@local.test  # Change this
+  - DEFAULT_ADMIN_PASSWORD=  # Set this, or leave empty to get a random one in the backend log
   - DEFAULT_ADMIN_NAME=Administrator
 ```
 
@@ -182,7 +182,7 @@ Adjust ports if they conflict with other services:
 | `SMTP_FROM` | SMTP from address | No | - |
 | `DEFAULT_ADMIN_EMAIL` | Initial admin email | Yes | - |
 | `DEFAULT_ADMIN_USERNAME` | Initial admin username | Yes | - |
-| `DEFAULT_ADMIN_PASSWORD` | Initial admin password | Yes | - |
+| `DEFAULT_ADMIN_PASSWORD` | Initial admin password | No | random, printed once in the backend log |
 | `DEFAULT_ADMIN_NAME` | Initial admin display name | Yes | - |
 
 #### Frontend Service

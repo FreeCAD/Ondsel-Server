@@ -90,13 +90,13 @@ The first start also downloads the KiCad 3D model library (about 5 GB) before th
 
 - URL: <http://localhost:3000>
 - Email: <admin@local.test>
-- Password: <admin@local.test>
+- Password: the value of `DEFAULT_ADMIN_PASSWORD`, or if that is unset, a random password printed once in the backend log when the admin user is created (`docker compose logs backend | grep "generated password"`)
 
 ##### Keycloak (local OIDC)
 
 - URL: <http://localhost:8090>
 - Admin username: admin
-- Admin password: <admin@local.test>
+- Admin password: the value of `KEYCLOAK_ADMIN_PASSWORD`, which must be set: Keycloak will not start without it
 - Test user email: <admin@local.test>
 - Test user password: <admin@local.test>
 
@@ -175,7 +175,7 @@ When running the backend for the first time, you need to run migrations to set u
 ```bash
 npm run migration addInitialTosPp                # Creates placeholder Terms of Service and Privacy Policy
 npm run migration createDefaultSiteConfig        # Creates default site configuration for branding
-npm run migration addDefaultAdminUser            # Creates admin user (email: admin@local.test, password: admin@local.test)
+npm run migration addDefaultAdminUser            # Creates admin user (email: admin@local.test, password: DEFAULT_ADMIN_PASSWORD or a random one, printed)
 npm run migration createDefaultPublisherEntries  # Creates publisher entries for software releases page
 ```
 
