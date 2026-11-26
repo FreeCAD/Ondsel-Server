@@ -51,6 +51,14 @@ export const resolveInsideDirectory = (root, fileName) => {
   return filePath;
 }
 
+// True if `fileName` resolves inside uploads/public/, whose files are served without a signed URL.
+// Tests the resolved path, not the name, so `public/../x` is not treated as public.
+// See GHSA-m2v7-275j-qw5m for details.
+export const isPublicUploadFile = (fileName) => {
+  const filePath = resolveInsideDirectory('uploads', fileName);
+  return filePath !== null && filePath.startsWith(path.resolve('uploads', 'public') + path.sep);
+}
+
 class UploadService {
   constructor(options, blobService, s3Client) {
     this.options = options;
