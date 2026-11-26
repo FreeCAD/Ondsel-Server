@@ -41,6 +41,7 @@ import {
   canUserAccessSharedModelGetMethod,
   handleAdditionalDataQuery,
   handleDirectSharedToUsers,
+  limitSharedModelsFindToAccessible,
   validateSharedModelCreatePayload
 } from './helpers.js';
 import {app} from "../../app.js";
@@ -152,7 +153,16 @@ export const sharedModels = (app) => {
         schemaHooks.validateQuery(sharedModelsQueryValidator),
         schemaHooks.resolveQuery(sharedModelsQueryResolver)
       ],
-      find: [],
+      find: [
+        iff(
+          context => context.params.authentication,
+          authenticate('jwt'),
+        ),
+        iff(
+          isProvider('external'),
+          limitSharedModelsFindToAccessible,
+        )
+      ],
       get: [
         iff(
           context => context.params.authentication,
