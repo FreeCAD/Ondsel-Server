@@ -13,7 +13,7 @@ import {
   createUserEngagementEntryForPublisherDownload,
   createUserEngagementEntryForStatusEndpoint,
 } from "./services/hooks/userEngagements.js";
-import { resolveInsideDirectory } from './services/upload/upload.class.js';
+import { isPublicUploadFile, resolveInsideDirectory } from './services/upload/upload.class.js';
 
 function rot13rot5(str) {
   // ========== from chatGPT:
@@ -127,7 +127,7 @@ function handleLocalFileDownload(app) {
       try {
         const { fileName } = req.params;
 
-        if (!fileName.startsWith('public/') && !app.service('upload').verifyLocalSignedUrl(fileName, req)) {
+        if (!isPublicUploadFile(fileName) && !app.service('upload').verifyLocalSignedUrl(fileName, req)) {
           return res.status(403).json({ error: 'URL is invalid or expired!' });
         }
 

@@ -6,7 +6,7 @@
 import assert from 'assert'
 import path from 'path'
 import { app } from '../../../src/app.js'
-import { resolveInsideDirectory } from '../../../src/services/upload/upload.class.js'
+import { isPublicUploadFile, resolveInsideDirectory } from '../../../src/services/upload/upload.class.js'
 
 describe('upload service', () => {
   it('registered the service', () => {
@@ -39,6 +39,32 @@ describe('upload service', () => {
         undefined,
       ]) {
         assert.strictEqual(resolveInsideDirectory('uploads', fileName), null, `accepted ${JSON.stringify(fileName)}`)
+      }
+    })
+  })
+
+  describe('isPublicUploadFile', () => {
+    it('accepts names inside uploads/public/', () => {
+      for (const fileName of ['public/branding/logo.png', 'public/default-model_thumbnail.PNG']) {
+        assert.strictEqual(isPublicUploadFile(fileName), true, `rejected ${JSON.stringify(fileName)}`)
+      }
+    })
+
+    it('rejects names that resolve outside uploads/public/', () => {
+      for (const fileName of [
+        'public/../abc.FCStd',
+        'public/./../abc.FCStd',
+        'public/branding/../../abc.FCStd',
+        'public/../../package.json',
+        'public',
+        'public/',
+        'public/..',
+        'abc.FCStd',
+        path.resolve('uploads', 'abc.FCStd'),
+        '',
+        undefined,
+      ]) {
+        assert.strictEqual(isPublicUploadFile(fileName), false, `accepted ${JSON.stringify(fileName)}`)
       }
     })
   })
