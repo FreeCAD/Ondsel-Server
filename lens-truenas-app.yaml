@@ -63,6 +63,8 @@ services:
       - DEFAULT_ADMIN_PASSWORD=admin@local.test
       - DEFAULT_ADMIN_NAME=Administrator
       - LOCAL_SIGNED_URL_SECRET=
+      - FEATHERS_SECRET=
+      - CLIENT_URL=http://192.168.1.100:30306
     volumes:
       - /mnt/[your-pool]/ix-applications/lens/uploads_data:/app/uploads
     ports:

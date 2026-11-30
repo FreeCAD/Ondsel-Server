@@ -41,6 +41,8 @@ services:
       - DEFAULT_ADMIN_PASSWORD
       - DEFAULT_ADMIN_NAME
       - LOCAL_SIGNED_URL_SECRET
+      - FEATHERS_SECRET=${FEATHERS_SECRET:?FEATHERS_SECRET must be set in .env (see env.example)}
+      - CLIENT_URL=${FRONTEND_URL:-http://localhost:3000}
     volumes:
       - ./backend:/app
       - /app/node_modules

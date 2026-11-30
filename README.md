@@ -45,6 +45,13 @@ cp env.example .env
 cp env.with-aws.example .env
 ```
 
+Then set `FEATHERS_SECRET` in `.env` to a random value. It signs every login token,
+so anyone who knows it can sign in as any user, and the backend refuses to start without it:
+
+```bash
+openssl rand -base64 48
+```
+
 #### Start the server
 
 ```bash
@@ -157,6 +164,7 @@ npm run dev -- --host 0.0.0.0
 
 - Go to the `backend` directory
 - Rename `env.example` or `env.with-aws.example` (for using AWS S3 for storage) to `.env` (Or export variables)
+- Set `FEATHERS_SECRET` in `.env` to a random value (`openssl rand -base64 48`); the backend refuses to start without it
 - Install backend dependencies `npm ci`
 - Run the required migrations (see below)
 - Finally, run server `npm run dev`
