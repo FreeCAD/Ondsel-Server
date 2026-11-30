@@ -4,6 +4,7 @@
 
 import {ProtectionTypeMap, VersionFollowTypeMap} from './shared-models.subdocs.schema.js';
 import {BadRequest} from "@feathersjs/errors";
+import {ObjectId} from "mongodb";
 import _ from 'lodash';
 import {buildUserSummary} from "../users/users.distrib.js";
 import {GetUrlFromFileLatestVersion, removePrivateFileFields} from "../file/helpers.js";
@@ -56,6 +57,35 @@ export const canUserAccessSharedModelGetMethod = async context => {
   }
 
   throw new BadRequest('Not able to recognised protection type on share link');
+}
+
+// Limits an external find to the share links the caller may see: active Listed links for anyone; for a logged-in
+// user, also their own links, Direct links shared with them, and every link on a model in one of their workspaces.
+// See GHSA-82jj-4ph2-pmr2 for details.
+export const limitSharedModelsFindToAccessible = async context => {
+  const { user, query } = context.params;
+  if (user && await isUserMemberOfModelWorkspace(context, query.cloneModelId)) {
+    return context;
+  }
+  const accessible = [{ protection: ProtectionTypeMap.listed, isActive: true }];
+  if (user) {
+    accessible.push({ userId: user._id }, { 'directSharedTo._id': user._id });
+  }
+  query.$and = [...(query.$and || []), { $or: accessible }];
+  return context;
+}
+
+const isUserMemberOfModelWorkspace = async (context, modelId) => {
+  if (!(typeof modelId === 'string' || modelId instanceof ObjectId)) {
+    return false;
+  }
+  try {
+    const { file } = await context.app.service('models').get(modelId, { query: { $select: ['fileId', 'file'] } });
+    await context.app.service('workspaces').get(file.workspace._id, { user: context.params.user });
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 export const handleDirectSharedToUsers = async context => {
