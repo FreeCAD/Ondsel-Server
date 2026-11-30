@@ -355,14 +355,14 @@ export default {
       if (this.isValid) {
         await this.user.create()
           .then(async () => {
-            // post agreement to TOS
+            await this.sleep(200);  // wait for mongodb to distribute
+            await this.login(); // now use the new db data
+            // post agreement to TOS; this requires the new user to be logged in
             this.acceptAgreement.userId = this.user._id;
             this.acceptAgreement.category = 'terms-of-service';
             this.acceptAgreement.version = this.tosDoc.current.version;
             this.acceptAgreement.newAccount = true;
             await this.acceptAgreement.create();
-            await this.sleep(200);  // wait for mongodb to distribute
-            await this.login(); // now use the new db data
             this.$router.push({name: 'RedirectToPendingVerification'}); //.then(() => { this.$router.go() })
           })
           .catch((e) => {
