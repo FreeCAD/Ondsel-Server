@@ -2,7 +2,20 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import crypto from 'crypto';
 import { OrganizationTypeMap } from '../services/organizations/organizations.subdocs.schema.js';
+
+// The fallback password in releases up to 1.2.0; it is public, so an account still using it must be changed.
+const publishedDefaultAdminPassword = 'admin@local.test';
+
+async function hasPublishedDefaultPassword(app, user) {
+  try {
+    await app.service('authentication').getStrategy('local').comparePassword(user, publishedDefaultAdminPassword);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export async function addDefaultAdminUserCommand(app) {
   const userService = app.service('users');
@@ -10,7 +23,7 @@ export async function addDefaultAdminUserCommand(app) {
 
   const adminEmail = process.env.DEFAULT_ADMIN_EMAIL || 'admin@local.test';
   const adminUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
-  const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'admin@local.test';
+  const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD || crypto.randomBytes(18).toString('base64url');
   const adminName = process.env.DEFAULT_ADMIN_NAME || 'Admin';
 
   // Check/create admin user
@@ -26,6 +39,10 @@ export async function addDefaultAdminUserCommand(app) {
   if (adminExists.length) {
     console.log(`>>> admin user ${adminEmail} already exists, using existing user`);
     user = adminExists[0];
+    if (await hasPublishedDefaultPassword(app, user)) {
+      console.warn(`>>> WARNING: admin user ${adminEmail} still has the published default password "${publishedDefaultAdminPassword}".`);
+      console.warn(">>> WARNING: anyone can log in as this site administrator: change its password now.");
+    }
   } else {
     console.log(">>> creating default admin user");
     user = await userService.create({
@@ -40,6 +57,10 @@ export async function addDefaultAdminUserCommand(app) {
       tier: 'Enterprise',
     });
     console.log(">>> new admin user created");
+    if (!process.env.DEFAULT_ADMIN_PASSWORD) {
+      console.log(`>>> DEFAULT_ADMIN_PASSWORD is not set; generated password for ${adminEmail}: ${adminPassword}`);
+      console.log(">>> it is shown only once: log in and change it now");
+    }
   }
   process.env.DISABLE_SEND_VERIFICATION_EMAIL = originalDisableSendVerificationEmail;
 

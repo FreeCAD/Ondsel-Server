@@ -60,7 +60,7 @@ services:
       - SMTP_FROM=
       - DEFAULT_ADMIN_EMAIL=admin@local.test
       - DEFAULT_ADMIN_USERNAME=admin
-      - DEFAULT_ADMIN_PASSWORD=admin@local.test
+      - DEFAULT_ADMIN_PASSWORD=
       - DEFAULT_ADMIN_NAME=Administrator
       - LOCAL_SIGNED_URL_SECRET=
       - FEATHERS_SECRET=
