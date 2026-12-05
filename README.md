@@ -58,7 +58,7 @@ openssl rand -base64 48
 # With analytics (recommended):
 docker-compose --profile matomo-enabled up --build -d
 
-# Without analytics:
+# Without analytics (with VITE_MATOMO_URL empty in .env):
 docker-compose up --build -d
 
 # Rebuild the frontend on env change:
